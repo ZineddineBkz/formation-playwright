@@ -2,7 +2,10 @@
 node_modules/
 
 # Variables d'environnement — ne jamais committer
+# .env.example est la seule exception (modèle vide commité)
 .env
+.env.staging
+.env.preprod
 .env.local
 .env*.local
 

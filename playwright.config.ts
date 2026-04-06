@@ -15,9 +15,21 @@ import { defineConfig, devices } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Chargement du fichier .env situé à la racine du projet
-// On parse manuellement les lignes KEY=VALUE en ignorant commentaires et lignes vides
-const envPath = path.resolve(__dirname, '.env');
+/**
+ * Chargement du fichier .env selon l'environnement cible.
+ *
+ * Utilisation :
+ *   Local (défaut)  : npx playwright test
+ *   Staging         : TEST_ENV=staging npx playwright test
+ *   Preprod         : TEST_ENV=preprod npx playwright test
+ *
+ * En CI, les variables sont injectées directement par le pipeline
+ * et ont priorité sur les fichiers .env (grâce à la condition if not in process.env).
+ */
+const testEnv = process.env.TEST_ENV ?? 'local';
+const envFile = testEnv === 'local' ? '.env' : `.env.${testEnv}`;
+const envPath = path.resolve(__dirname, envFile);
+
 if (fs.existsSync(envPath)) {
   const lines = fs.readFileSync(envPath, 'utf-8').split('\n');
   for (const line of lines) {
@@ -27,18 +39,20 @@ if (fs.existsSync(envPath)) {
     if (eqIndex === -1) continue;
     const key = trimmed.slice(0, eqIndex).trim();
     const value = trimmed.slice(eqIndex + 1).trim();
-    // Ne pas écraser une variable déjà définie (priorité aux variables système / CI)
+    // Ne pas écraser une variable déjà définie (priorité aux variables CI)
     if (!(key in process.env)) {
       process.env[key] = value;
     }
   }
+} else {
+  console.warn(`[config] Fichier d'environnement introuvable : ${envFile}`);
 }
 
 export default defineConfig({
   testDir: './tests/specs',
 
   /* Exécution parallèle des fichiers de test */
-  fullyParallel: false,
+  fullyParallel: true,
 
   /* Interdit test.only en CI pour éviter les oublis */
   forbidOnly: !!process.env.CI,
@@ -59,7 +73,7 @@ export default defineConfig({
 
     headless: process.env.CI ? true : false,
       launchOptions: {
-      slowMo: process.env.CI ? 0 : 1000,
+      slowMo: process.env.CI ? 0 : 0,
     },
 
     /* Screenshot uniquement sur échec */
