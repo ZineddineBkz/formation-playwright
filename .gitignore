@@ -1,0 +1,18 @@
+# Dépendances
+node_modules/
+
+# Variables d'environnement — ne jamais committer
+.env
+.env.local
+.env*.local
+
+# Résultats de tests Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# TypeScript compilé
+/dist/
+.claude/
