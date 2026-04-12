@@ -1,60 +1,30 @@
 /**
- * Fixtures — Utilisateurs de test Swag Labs
- * Créé le : 2026-04-05
+ * Fixtures — Utilisateurs de test Carter-Cash
+ * Créé le : 2026-04-11
  *
- * Contexte métier : Saucedemo propose plusieurs comptes avec des comportements intentionnellement
- * différents pour couvrir les cas nominaux, d'erreur et de performance.
- *
+ * Contexte métier : Carter-Cash utilise Auth0 pour l'authentification.
  * Les credentials sont lus depuis les variables d'environnement (fichier .env).
  *
  * IMPORTANT — Lazy getters :
- * Les propriétés username et password utilisent des getters pour que process.env
+ * Les propriétés email et password utilisent des getters pour que process.env
  * soit lu au moment de l'appel dans le test, et non à l'import du module.
  * Cela garantit que le .env est déjà chargé par Playwright au moment de la lecture.
  */
 
-export type User = {
-  username: string;
+/** Type utilisateur Carter-Cash — authentification Auth0 par email */
+export type CCUser = {
+  email: string;
   password: string;
   description: string;
 };
 
 /**
- * Utilisateur nominal — parcours complet sans anomalie.
- * À utiliser pour tous les tests de flux heureux (happy path).
+ * Compte de test Carter-Cash — parcours nominal.
+ * Correspond à un compte actif sur l'environnement de recette.
+ * Credentials lus depuis CC_TEST_EMAIL et CC_TEST_PASSWORD dans .env.
  */
-export const standardUser: User = {
-  get username() { return process.env.STANDARD_USER!; },
-  get password() { return process.env.TEST_PASSWORD!; },
-  description: 'Utilisateur standard — parcours nominal',
-};
-
-/**
- * Utilisateur bloqué — la connexion échoue avec un message d'erreur explicite.
- * À utiliser pour tester la gestion des comptes désactivés.
- */
-export const lockedOutUser: User = {
-  get username() { return process.env.LOCKED_OUT_USER!; },
-  get password() { return process.env.TEST_PASSWORD!; },
-  description: 'Utilisateur bloqué — connexion refusée',
-};
-
-/**
- * Utilisateur avec bugs UI — images cassées, comportements erratiques.
- * À utiliser pour tester la robustesse des assertions visuelles.
- */
-export const problemUser: User = {
-  get username() { return process.env.PROBLEM_USER!; },
-  get password() { return process.env.TEST_PASSWORD!; },
-  description: 'Utilisateur problématique — UI dégradée',
-};
-
-/**
- * Utilisateur avec performance dégradée — navigation lente mais fonctionnelle.
- * À utiliser pour tester les timeouts et la stabilité sous latence.
- */
-export const performanceGlitchUser: User = {
-  get username() { return process.env.PERFORMANCE_GLITCH_USER!; },
-  get password() { return process.env.TEST_PASSWORD!; },
-  description: 'Utilisateur performance — navigation lente',
+export const ccStandardUser: CCUser = {
+  get email() { return process.env.CC_TEST_EMAIL!; },
+  get password() { return process.env.CC_TEST_PASSWORD!; },
+  description: 'Utilisateur Carter-Cash — compte de recette nominal',
 };
